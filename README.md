@@ -1,100 +1,133 @@
-# Synorex MCP
+# Synorex AI Kit
 
-**Run your business on Synorex. Build the workflows that make it yours.**
+**Your AI. Your Synorex account. One connection to the platform.**
 
-![Planned workflow: Deploy your workflow, link your business data, and ask AI.](./assets/synorex-extension-architecture.svg)
+Synorex AI Kit is an installable toolkit designed to give your existing AI access to the Synorex platform. Keep using the AI you prefer, install AI Kit in its execution environment, and sign in with your Synorex account.
 
-Synorex is an enterprise operating platform. Use the platform for day-to-day operations, and build custom workflows for the parts that make your business different. The goal is to keep business records and standard processes in Synorex while giving your team room to write and deploy its own logic.
+Instead of installing a separate integration for every service, your AI can discover and use the supported platform capabilities available to your account. As Synorex releases new services and AI Kit adds support for them, the same connection is designed to make those capabilities accessible without a separate product-specific integration.
 
-Synorex MCP is the planned AI entry point to that platform. It is designed to let an authorized assistant discover selected Synorex tools, work with your workspace, and help you build or operate custom workflows in plain language.
+> **Product preview:** AI Kit is currently in development. The experience, installation flow, commands, and capabilities described below are planned. An installable release and verified service coverage are not yet available from this repository.
 
-> **Product preview.** This page describes the planned experience. This repository does not yet ship an MCP server, a public endpoint, or Synorex hosting tools. The examples and Synorex platform capabilities described here are planned, not available through this repository today.
+[How it works](#how-it-works) · [What you can do](#what-you-can-do) · [Getting started](#getting-started) · [Security and control](#security-and-control) · [Roadmap](#roadmap)
 
-[What you could build](#what-you-could-build) · [Why deploy on Synorex?](#why-deploy-on-synorex) · [How the tools fit together](#how-the-tools-fit-together) · [Roadmap](#roadmap)
+## One kit. One account. The Synorex platform.
 
-## Keep the platform. Customize the workflow.
+Synorex is an AI-powered enterprise operating platform that brings business operations, intelligence, and workflows together.
 
-Most teams don't need to replace a whole system to change how one approval, integration, or handoff works. Build just the part that differs. An extension could respond to a Synorex event, apply your rules, and write the result back through an authorized API. Your staff could keep working in Synorex instead of opening a separate tool for that step.
+AI Kit is designed to extend that platform to your own AI — whether it operates on your computer, in a supported coding assistant, or in another authorized execution environment.
 
-The same APIs could also support an application you already host elsewhere. Deploy on Synorex when you want to keep the workflow alongside your platform; integrate from your own infrastructure when that suits your team better.
+- **Install once:** Set up AI Kit in a compatible AI execution environment.
+- **Sign in:** Connect your existing Synorex account and select the appropriate workspace.
+- **Discover:** Let your AI retrieve the capabilities, services, and operations available to your account.
+- **Ask:** Use natural language to query information, build applications, or carry out supported tasks.
+- **Stay up to date:** Discover newly supported platform capabilities as they become available. Update AI Kit when a client upgrade is required.
 
-## What you could build
+Your AI remains your AI. AI Kit is the connection to Synorex, not a replacement for your assistant or a new AI model.
 
-### 1. Route an order using your own approval rules
+## How it works
 
-A new order starts in Synorex. Your extension evaluates its value, region, or customer category, then routes it to the right reviewer. It writes the result back to Synorex so the operations team can see where the order stands. The extension owns the routing rule; Synorex remains the place your team works.
+```mermaid
+flowchart TD
+    U["You"] --> A["Your existing AI assistant"]
+    A --> K["Synorex AI Kit"]
+    K --> S["Synorex account & workspace"]
+    S --> P["Synorex Platform"]
+    P --> B["Business operations"]
+    P --> C["Infrastructure & services"]
+    P --> W["Applications & workflows"]
+    P --> F["New supported capabilities"]
+```
 
-### 2. Bring Synorex data into an existing application
+The initial delivery approach is a locally executable CLI, supported by instructions that help an AI understand which tools to use. A compatible assistant needs permission to run commands in its environment and connect to Synorex. Additional connection methods can be introduced later without changing the product identity.
 
-Your team already has an internal dashboard or customer portal. Instead of rebuilding the records it needs, use the planned SDK to pull permitted Synorex data into that app. For example, a customer portal could display order status while the operations team continues to manage orders in Synorex.
+## What you can do
 
-### 3. Understand why a workflow stopped
+The following examples illustrate the intended experience. They are not a list of currently released tools or a guarantee that every Synorex service has AI Kit support.
 
-Ask an AI assistant to identify the last failed step in a staging workflow before anyone retries it.
-
-> **You:** Why didn’t the staging order reach a reviewer?  
-> **Assistant:** The run stopped at reviewer selection. The staging branch has no reviewer configured. Here’s the run to inspect. I haven’t changed anything.
-
-This is the first experience we want to prove: find the right project, read its status, and explain what happened using the records the assistant can access.
-
-## Why deploy on Synorex?
-
-**Choose Synorex when the code is part of a business process, not a separate product.**
-
-1. **Build and deploy your process.** Write only the logic that makes your workflow different, such as how your company approves orders or routes enquiries.
-2. **Store and link your data.** Keep workflow records in a database on Synorex, then map fields to the business modules you choose. For example, link a custom approval record to an existing sales order, so the team can see the status in Sales.
-3. **Put that data to work with AI.** Make selected records from a connected module available to Synorex AI, subject to the user's permissions. Ask questions such as “Which orders are still waiting for approval?” without exporting a spreadsheet or building a separate AI interface.
-
-You focus on **your workflow**. The platform is designed to provide the database, module connections, and AI access around it.
-
-### Compare deployment platforms
-
-| Benefit | Synorex (planned) | DigitalOcean | Vercel | Render |
-| --- | :---: | :---: | :---: | :---: |
-| Deploy your own code | ✓ | ✓ | ✓ | ✓ |
-| Connect a managed database | ✓ | ✓ | ✓ (Marketplace) | ✓ |
-| Start with ready-made business modules, such as Sales and Purchasing | ✓ | ✗ | ✗ | ✗ |
-| Customize one step of an existing business workflow instead of building the whole system | ✓ | ✗ | ✗ | ✗ |
-| Map data from your custom code to records in existing business modules | ✓ | ✗ | ✗ | ✗ |
-| Use built-in AI with mapped business data, within each user's permissions | ✓ | ✗ | ✗ | ✗ |
-| Apply existing business roles and record permissions to custom workflows | ✓ | ✗ | ✗ | ✗ |
-| Trace and recover a failed workflow from the business record it affected | ✓ | ✗ | ✗ | ✗ |
-
-**✓** Offered by the platform or through the listed integration. **✗** Not offered as a built-in business feature of the hosting product. You can still build it yourself or connect another service. Synorex checkmarks describe the planned combined offering, not current availability.
-
-**The difference: start with the business system, not a blank app.** General-purpose hosting gives you a place to deploy an application you build. Synorex is designed to give you the business modules, records, and workflow framework first. You write only the rule or step that makes your process different.
-
-- **AI infrastructure:** Map selected fields once so Synorex AI can use approved data from connected modules without giving it unrestricted database access.
-- **Security:** Use your business roles and record permissions for the people and tools involved in the workflow.
-- **Recovery:** Trace a failure from the affected record to the specific run. The goal is to support safe retry or a manual handoff without repeating completed business actions.
-
-Other providers also offer infrastructure security, backup, rollback, or AI services. The distinction here is whether those capabilities are already connected to a business workflow and its records. A standalone app can still be a better fit for general-purpose hosting.
-
-Provider references: [DigitalOcean App Platform](https://docs.digitalocean.com/products/app-platform/), [databases](https://docs.digitalocean.com/products/app-platform/how-to/manage-databases/) and [backups](https://docs.digitalocean.com/support/how-do-i-back-up-my-app-on-app-platform/) · [Vercel deployments](https://vercel.com/docs/deployments), [Postgres](https://vercel.com/docs/postgres) and [rollback](https://vercel.com/docs/instant-rollback) · [Render services](https://render.com/docs/service-types), [Postgres](https://render.com/docs/postgresql) and [recovery](https://render.com/docs/postgresql-backups).
-
-## How the tools fit together
-
-These are different ways to use the same platform capabilities, not separate backends. Choose the interface that fits the job.
-
-| Interface | What it is for |
+| Area | Example request to your AI |
 | --- | --- |
-| **Synorex API** | Direct integration from a website, application, or backend service. |
-| **[Synorex SDK](https://github.com/SynorexGroup/synorex-sdk)** | A planned code library that wraps API calls so developers can build integrations and extensions with less request-handling code. |
-| **[Synorex CLI](https://github.com/SynorexGroup/synorex-cli)** | A planned terminal interface for project checks and repeatable workflows, including deployment once supported. |
-| **Synorex MCP** | A planned interface that exposes selected Synorex capabilities as tools an AI assistant can use. |
+| Platform discovery | "Show me what I can do with my Synorex account." |
+| Domains | "Find a domain for my business and show me the registration price." |
+| Websites and hosting | "Deploy this website on Synorex and show me its deployment status." |
+| Applications and databases | "Help me set up a database for my application." |
+| Sales and CRM | "Show me this month's sales and open opportunities." |
+| HR | "Summarize the leave requests I am allowed to view." |
+| Inventory and purchasing | "Which products are running low, and what purchase orders are outstanding?" |
+| Production | "Show me the status of our production orders." |
+| Finance | "Summarize my accessible outstanding invoices." |
+| Workflows | "Help me build an approval process for new orders." |
+| Account and subscriptions | "Show me the services and subscriptions available in my account." |
+| Troubleshooting | "Find out why my last deployment failed." |
 
-You won't need MCP to integrate with Synorex. Use it when a conversation is the most useful interface, the SDK when the work belongs in code, and the CLI when it belongs in a terminal or CI pipeline.
+These are examples, not fixed categories. AI Kit is intended to cover the platform broadly as supported capabilities are added, including services introduced in future platform releases.
 
-## Permissions and control
+Availability depends on the released integration, account permissions, subscription, workspace, and service eligibility.
 
-The goal is for people, scripts, and assistants to use only the data and actions their workspace grants them. We plan to begin with read-only tools, keep staging and production distinct, and require explicit confirmation for consequential actions such as production deployments. An assistant should be able to explain what it found and what it proposes before anyone changes a live workflow.
+## Getting started
+
+### Ask your AI
+
+Once an installable release is available, share this repository with a compatible AI assistant that can execute terminal commands in its environment.
+
+```text
+Read https://github.com/SynorexGroup/synorex-aikit.
+Help me install the latest supported Synorex AI Kit release,
+connect my Synorex account, and show me what services and
+actions are available to me.
+```
+
+Your assistant should guide you through authentication and discover the available capabilities rather than relying on a fixed list of commands.
+
+### Install and connect
+
+The intended setup is:
+
+1. Install Synorex AI Kit in your local or authorized AI execution environment.
+2. Sign in to your Synorex account using the official authentication flow.
+3. Select your workspace, if required.
+4. Ask your AI what it can do and start using available services.
+
+Verified installation commands, supported operating systems, compatible AI environments, and release downloads will be documented when the first installable version ships. Assistants without an authorized execution environment cannot install or run the local toolkit merely by reading this repository.
+
+## Access the platform as it evolves
+
+AI Kit is not intended to be a separate integration for each Synorex product. The planned architecture uses a shared API connection and a discoverable catalogue of supported operations.
+
+- The platform determines which services are available to the signed-in account.
+- AI Kit exposes the supported operations and their required inputs to compatible AI assistants.
+- New capabilities can be made available through platform-side updates where the existing client supports them.
+- Client releases will extend compatibility when new local tooling or integration protocols are required.
+
+The goal is to let you keep using one toolkit and one Synorex account as the platform grows.
+
+## Build more with Synorex
+
+Synorex is designed to go beyond hosting standalone applications. Use the platform for everyday business operations and build custom workflows for the parts that make your organization different.
+
+For example, an AI-assisted application could connect an approval process to sales records, link approved workflow data to business modules, and help authorized users understand the status of that process. The intended experience brings application hosting, business data, permissions, and AI together.
+
+## Security and control
+
+AI Kit is being designed around account-based authorization and workspace permissions.
+
+- AI access must not exceed the signed-in user's authorized access.
+- Accounts, workspaces, and environments must be kept distinct.
+- Credentials should be managed through the official authentication flow, not pasted into chat or committed to repositories.
+- Before purchasing a service, charging an account, deploying to production, or performing another consequential action, the AI should present the proposed action and request explicit confirmation.
+- Users should be able to revoke access, and operations should be auditable.
 
 ## Roadmap
 
-1. **Connect and inspect.** Verify workspace authorization and deliver a small set of read-only tools for finding projects and checking deployment or run status.
-2. **Prove one workflow end to end.** Start with an order, a custom approval rule, and a linked data record in a test workspace.
-3. **Connect modules and AI.** Show how a permitted user can ask AI about the linked records, then document deployment and integration through the CLI and SDK.
+| Stage | Planned delivery |
+| --- | --- |
+| 1. Connect | Installable CLI, account authentication, workspace selection and capability discovery |
+| 2. Use | Read-only account and service information, then verified operational tools |
+| 3. Operate | Authorized domain, deployment, infrastructure and business operations as integrations become available |
+| 4. Expand | Additional platform capabilities, AI instructions and client compatibility |
+| 5. Extend | Additional integration methods, including MCP where appropriate |
 
-This README is the developer starting point. Connection instructions, supported clients, runnable examples, and release notes will be added here as they become available.
+The CLI, shared SDK, AI instructions, and future MCP integration are implementation components of **Synorex AI Kit**, not separate products that users need to install for every service.
+
+---
 
 **Synorex** · The Platform Behind Your Business.

@@ -184,7 +184,7 @@ AI Kit is being designed around account-based authorization and workspace permis
 
 **Where is it installed?** In the AI's authorized execution environment. This may be a local computer or an isolated remote workspace; the AI cannot automatically install on a different computer.
 
-**What about macOS, Windows and Linux?** The CLI uses Node.js and is designed for all three. The CI configuration targets those systems; do not assume each has passed until CI results are available.
+**What about macOS, Windows and Linux?** The CLI uses Node.js and is designed for all three. Run the local tests on your target operating system before production use. Cross-platform compatibility has not yet been verified.
 
 ### Accounts, functionality and updates
 

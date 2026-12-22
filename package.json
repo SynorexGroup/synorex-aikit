@@ -1,0 +1,31 @@
+{
+  "name": "@synorex/aikit",
+  "version": "0.1.0",
+  "description": "Connect your AI to the Synorex platform",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "synorex": "cli/index.mjs",
+    "synorex-aikit": "cli/index.mjs"
+  },
+  "exports": "./sdk/client.mjs",
+  "files": [
+    "cli",
+    "sdk",
+    "skills",
+    "docs",
+    "AGENTS.md",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check cli/index.mjs && node --check sdk/client.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SynorexGroup/synorex-aikit.git"
+  }
+}

@@ -2,7 +2,15 @@
 
 ## Identify the actual release
 
-Read README.md and docs/API-CONTRACT.md first. This repository provides a preview CLI and SDK. The only existing public External API contract verified in platform documentation is GET /v1/status; production deployment of that endpoint has not been verified here. Account authorization, capability discovery and action endpoints require a separate Synorex platform release. Do not tell users that services can be purchased or deployed today through this client unless a live authorized request confirms support.
+Read README.md and docs/API-CONTRACT.md first. This repository provides a preview CLI and SDK. The only existing public External API contract verified in platform documentation is GET /v1/status; production deployment of that endpoint has not been verified here. Account authorization, capability discovery and action endpoints require a separate Synorex platform release. Do not tell users that deployment is available unless a live authorized request confirms support. Purchases are web-only.
+
+## Web-only service purchases
+
+Use the [Synorex portal](https://app.synorex.group/) for all purchase, renewal, upgrade, cancellation, payment and provisioning. `synorex services` returns the official Container, Domain and Email web links. Do not purchase or activate through AI Kit, even with user approval. Require an existing active service; if unavailable, redirect to the web portal.
+
+## Container code publishing (first priority)
+
+Use `synorex containers --workspace ID` to discover existing authorized resources. Confirm that the selected container is active, provisioned and linked to the expected GitHub source. Test and commit the source and obtain the user's permission before pushing it. Run `synorex deploy CONTAINER_ID --workspace ID --source PATH` to preview the immutable local Git commit; this does not upload files, push, or deploy. Verify the commit has been pushed to the configured repository. Show the target and commit, let the user approve at Synorex, then use `synorex execute ACTION_ID --workspace ID`. Poll action status and revisions. Report success only on real runtime verification. Do not create an alternative container or incur charges. The backend must expose the supported capabilities first; no live deployment is claimed.
 
 ## Installation
 

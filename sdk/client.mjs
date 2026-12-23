@@ -1,3 +1,5 @@
+import { RELEASE_CAPABILITY, PORTAL, releaseInput } from './release.mjs';
+
 export const DEFAULT_ORIGIN = 'https://api.synorex.group';
 
 export class ApiError extends Error {
@@ -85,6 +87,8 @@ export class SynorexClient {
     return this.request('/v1/aikit/actions/read', { method: 'POST', body: { workspace, capability: id, input } });
   }
   async preview(workspace, id, input) {
+    if (id !== RELEASE_CAPABILITY) throw new ApiError('Only container revision publishing is supported for writes. Purchase and manage services at '+PORTAL.containers+'.', 403);
+    input = releaseInput(input);
     const capability = await this.capability(workspace, id);
     if (capability.effect !== 'write') throw new ApiError('Only write operations require a preview.');
     return this.request('/v1/aikit/actions/preview', { method: 'POST', body: { workspace, capability: id, input } });
@@ -97,6 +101,9 @@ export class SynorexClient {
     const action = await this.actionStatus(workspace, actionId);
     if (action.status !== 'approved' || action.actionId !== actionId || action.workspace !== workspace) {
       throw new ApiError('The server has not confirmed explicit approval for this action.', 403);
+    }
+    if (action.capability !== RELEASE_CAPABILITY) {
+      throw new ApiError('Only approved container revision publishing may be executed through AI Kit.', 403);
     }
     return this.request('/v1/aikit/actions/execute', { method: 'POST', body: { workspace, actionId } });
   }

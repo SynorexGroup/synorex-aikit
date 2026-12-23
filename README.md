@@ -8,7 +8,7 @@ Purchase and activate infrastructure services in the Synorex web portal first. A
 
 Instead of installing a separate integration for every service, your AI can discover and use the supported platform capabilities available to your account. As Synorex releases new services and AI Kit adds support for them, the same connection is designed to make those capabilities accessible without a separate product-specific integration.
 
-> **Preview 0.1.0:** This repository contains an installable CLI and shared API client. The public External API contract currently documents only connectivity status. Account authorization, capability discovery, and business operations require a corresponding Synorex backend release; live production connectivity has not been verified. The examples below describe the intended platform coverage, not currently enabled services.
+> **Preview 0.2.0:** This repository contains an installable CLI and shared API client. The public External API contract currently documents only connectivity status. Account authorization, capability discovery, and business operations require a corresponding Synorex backend release; live production connectivity has not been verified. The examples below describe the intended platform coverage, not currently enabled services.
 
 [Start on Synorex](#start-on-synorex) · [Publish your code](#publish-your-code-first-priority) · [How it works](#how-it-works) · [What you can do](#what-you-can-do) · [Getting started](#getting-started) · [Security and control](#security-and-control) · [FAQ](#frequently-asked-questions) · [AI instructions](#instructions-for-ai) · [Roadmap](#roadmap)
 
@@ -46,7 +46,22 @@ If I need a new container, domain or email service, direct me
 to the Synorex website instead of buying it through the AI.
 ```
 
-**Release status:** The existing container platform records purchase requests and GitHub links, but automated revision execution and health reporting still require backend implementation. The CLI release integration must not claim a deployment succeeded until a real runtime confirms the selected immutable revision. See the roadmap for the release gate.
+**Release status:** The CLI now includes the deployment preview and status commands. The existing container platform records purchase requests and GitHub links, but automated revision execution and health reporting still require backend implementation. The CLI release integration must not claim a deployment succeeded until a real runtime confirms the selected immutable revision. See the roadmap for the release gate.
+
+### Publishing commands
+
+```bash
+synorex services
+synorex login
+synorex containers --workspace WORKSPACE_ID
+synorex deploy CONTAINER_ID --workspace WORKSPACE_ID --source /path/to/project
+# Approve the exact release in the official Synorex web portal.
+synorex execute ACTION_ID --workspace WORKSPACE_ID
+synorex action-status ACTION_ID --workspace WORKSPACE_ID
+synorex revisions CONTAINER_ID --workspace WORKSPACE_ID
+```
+
+The deploy command prepares a preview from the committed local Git revision only. Push the commit to the configured GitHub repository first; the toolkit does not push or upload your source. These commands require the corresponding backend release, and a preview is not a successful deployment. [Backend release contract](docs/CONTAINER-PUBLISHING.md).
 
 ## One kit. One account. The Synorex platform.
 
@@ -148,6 +163,10 @@ Use the release tag or reviewed commit you intend to install. The package is not
 | synorex --help | Show commands | Local |
 | synorex --version | Show version | Local |
 | synorex status | Check external connectivity | Documented public status endpoint |
+| synorex services | Official web purchase and activation links | Local |
+| synorex containers --workspace ID | Discover existing containers | Proposed backend |
+| synorex deploy ID --workspace ID --source PATH | Preview immutable source revision | Proposed backend |
+| synorex revisions ID --workspace ID | Read actual release history | Proposed backend |
 | synorex login | Browser-based account authorization | Proposed backend |
 | synorex logout | Remove saved local credential | Local; not server revocation |
 | synorex whoami | Inspect signed-in identity | Proposed backend |
@@ -155,9 +174,9 @@ Use the release tag or reviewed commit you intend to install. The package is not
 | synorex capabilities --workspace ID | Discover supported account operations | Proposed backend |
 | synorex describe ID --workspace ID | Read inputs and operation metadata | Proposed backend |
 | synorex run ID --workspace ID --input JSON | Execute a read-only operation | Proposed backend |
-| synorex preview ID --workspace ID --input JSON | Create a preview without executing a write | Proposed backend |
+| synorex preview ID --workspace ID --input JSON | Create a container publication preview without executing a write | Proposed backend |
 | synorex action-status ID --workspace ID | Check approval or operation status | Proposed backend |
-| synorex execute ID --workspace ID | Execute a server-approved operation | Proposed backend |
+| synorex execute ID --workspace ID | Execute a server-approved container publication | Proposed backend |
 
 Use `--input-file` instead of `--input` for larger JSON inputs. Never put credentials or payment data in either. Commands return JSON on stdout and errors on stderr with a nonzero exit code. The capability catalogue is the source of valid IDs and input schemas; none of the service examples on this page are callable IDs.
 

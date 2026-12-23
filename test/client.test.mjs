@@ -23,12 +23,16 @@ async function fixture(t) {
     if (req.url === '/v1/aikit/capabilities?workspace=demo') return send({ capabilities: [
       { id: 'example.read', effect: 'read', available: true, inputSchema: { type: 'object' } },
       { id: 'example.write', effect: 'write', available: true },
+      { id: 'deployment.release.publish', effect: 'write', available: true },
+      { id: 'deployment.containers.list', effect: 'read', available: true },
+      { id: 'deployment.revisions.list', effect: 'read', available: true },
       { id: 'hidden', effect: 'read', available: false },
     ] });
     if (req.url === '/v1/aikit/actions/read') return send({ result: 'fixture' });
     if (req.url === '/v1/aikit/actions/preview') return send({ actionId: 'pending', status: 'pending' });
     if (req.url === '/v1/aikit/actions/pending?workspace=demo') return send({ actionId: 'pending', workspace: 'demo', status: 'pending' });
-    if (req.url === '/v1/aikit/actions/approved?workspace=demo') return send({ actionId: 'approved', workspace: 'demo', status: 'approved' });
+    if (req.url === '/v1/aikit/actions/approved?workspace=demo') return send({ actionId: 'approved', workspace: 'demo', status: 'approved', capability: 'deployment.release.publish' });
+    if (req.url === '/v1/aikit/actions/commerce?workspace=demo') return send({ actionId:'commerce',workspace:'demo',status:'approved',capability:'domain.purchase' });
     if (req.url === '/v1/aikit/actions/execute') return send({ status: 'completed' });
     return send({}, 404);
   });
@@ -60,8 +64,10 @@ test('capability discovery and read invocation', async t => {
 });
 test('writes require server approval and never retry automatically', async t => {
   const { client, requests } = await fixture(t);
-  assert.equal((await client.preview('demo', 'example.write', {})).status, 'pending');
+  await assert.rejects(client.preview('demo', 'example.write', {}), /Only container revision publishing/);
+  assert.equal((await client.preview('demo', 'deployment.release.publish', {containerId:'demo-container',repository:'https://github.com/example/site',commit:'a'.repeat(40)})).status, 'pending');
   await assert.rejects(client.execute('demo', 'pending'), /not confirmed/);
+  await assert.rejects(client.execute('demo','commerce'), /Only approved container revision/);
   assert.equal(requests.filter(r => r.url === '/v1/aikit/actions/execute').length, 0);
   assert.equal((await client.execute('demo', 'approved')).status, 'completed');
   assert.equal(requests.filter(r => r.url === '/v1/aikit/actions/execute').length, 1);
@@ -96,4 +102,12 @@ test('device authorization does not attach existing bearer credentials', async (
   assert.equal(calls[1].headers.authorization, undefined);
   assert.deepEqual(JSON.parse(calls[1].body), { deviceCode: 'device-code' });
   assert.throws(() => client.actionStatus('demo', '..'), /Invalid action ID/);
+});
+
+
+test('CLI services exposes official website links without API access', async () => {
+  const result=await exec(process.execPath,['cli/index.mjs','services']);
+  const data=JSON.parse(result.stdout);
+  assert.equal(data.purchaseAndActivation,'web-only');
+  assert.equal(data.links.containers,'https://app.synorex.group/app/deployment/applications');
 });

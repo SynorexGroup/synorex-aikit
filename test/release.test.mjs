@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { committedSource } from '../cli/release.mjs';
+import { normalizeRepository, releaseInput } from '../sdk/release.mjs';
+const exec=promisify(execFile);
+test('source repository normalization rejects credentials and non-GitHub origins',()=>{
+  assert.equal(normalizeRepository('git@github.com:example/site.git'),'https://github.com/example/site');
+  assert.equal(normalizeRepository('https://github.com/example/site.git'),'https://github.com/example/site');
+  for(const origin of ['https://token@github.com/example/site','https://github.com.evil.org/example/site','file:///tmp/project','https://github.com/../site']) assert.throws(()=>normalizeRepository(origin));
+  assert.throws(()=>releaseInput({containerId:'container',repository:'https://github.com/example/site',commit:'main'}));
+  assert.throws(()=>releaseInput({containerId:'container',repository:'https://github.com/example/site',commit:'a'.repeat(40),purchase:true}));
+});
+test('uses immutable committed Git source and refuses dirty worktree',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'aikit-source-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const git=(...args)=>exec('git',['-C',dir,...args]);
+  await git('init','--quiet');
+  await git('config','user.name','Fixture');
+  await git('config','user.email','fixture@example.invalid');
+  await git('remote','add','origin','https://github.com/example/site.git');
+  await writeFile(join(dir,'index.html'),'fixture');
+  await git('add','index.html');await git('commit','--quiet','-m','Fixture');
+  const result=await committedSource(dir,'container-1');
+  assert.equal(result.commit,(await git('rev-parse','HEAD')).stdout.trim());
+  assert.equal(result.repository,'https://github.com/example/site');
+  assert.equal(result.containerId,'container-1');
+  await writeFile(join(dir,'new.txt'),'uncommitted');
+  await assert.rejects(committedSource(dir,'container-1'),/Commit or intentionally discard/);
+});

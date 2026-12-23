@@ -1,6 +1,6 @@
 {
   "name": "@synorex/aikit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connect your AI to the Synorex platform",
   "private": true,
   "type": "module",

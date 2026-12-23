@@ -27,10 +27,14 @@ Capability entries include id, description, available (boolean), effect (read or
 
 Read/preview body: {workspace, capability, input}. A read must be side-effect-free; a preview must not purchase, charge, deploy or change business state. The server validates input against its own schemas and rejects unknown capabilities.
 
-Execute body: {workspace, actionId}. The server, not the client, must verify the same user, workspace, immutable action payload, expiry, permissions, cost, and independent explicit approval. Approval must be recorded through the official user interface and cannot be set by an agent command. Atomic idempotency tied to actionId prevents repeated charges or deployment. Recheck permissions and approval at execution; return existing result after a duplicate request. If cost or payload changes, invalidate approval and require a new preview. The client does not automatically retry writes.
+Execute body: {workspace, actionId}. The server, not the client, must verify the same user, workspace, immutable action payload, expiry, permissions, cost, and independent explicit approval. Approval must be recorded through the official user interface and cannot be set by an agent command. Atomic idempotency tied to actionId prevents duplicate deployment. Commerce mutations are not permitted through AI Kit; purchases and charges must use the web portal. The action-status response must include the immutable capability identifier. Recheck permissions and approval at execution; return existing result after a duplicate request. If cost or payload changes, invalidate approval and require a new preview. The client does not automatically retry writes.
 
 Use HTTP 401 for invalid/expired credentials, 403 for access denied, 404 for unavailable resource or endpoint, 409 for state conflicts and 429 for rate limits. Do not return secrets, raw payment data or detailed internal error traces. Audit access, preview, approval and execution without logging tokens. Define data retention, revocation and support procedures before release.
 
 ## Capability coverage
 
 The toolkit is deliberately catalogue-driven: domain registration, hosting, databases, business modules, and future services need backend implementations and permission checks, not hard-coded CLI commands. Publish actual capability IDs and input schemas only after verification. No real registration, deployment, or payment is attempted by the test suite.
+
+## Initial container release contract
+
+See [CONTAINER-PUBLISHING.md](CONTAINER-PUBLISHING.md) for the planned first commercial integration. All Container, Domain and Email purchases and activation are web-only. The client permits writes only for `deployment.release.publish` and refuses to execute other action types.
